@@ -12,6 +12,7 @@ import com.faforever.moderatorclient.ui.main_window.LadderMapPoolController;
 import com.faforever.moderatorclient.ui.main_window.MapVaultController;
 import com.faforever.moderatorclient.ui.main_window.ModVaultController;
 import com.faforever.moderatorclient.ui.main_window.RecentActivityController;
+import com.faforever.moderatorclient.ui.main_window.SettingsController;
 import com.faforever.moderatorclient.ui.main_window.TutorialController;
 import com.faforever.moderatorclient.ui.main_window.UserGroupsController;
 import com.faforever.moderatorclient.ui.main_window.UserManagementController;
@@ -31,6 +32,7 @@ import org.springframework.stereotype.Component;
 import java.text.MessageFormat;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 @Component
@@ -53,7 +55,9 @@ public class MainController implements Controller<TabPane> {
     public Tab messagesTab;
     public Tab reportTab;
     public Tab permissionTab;
+    public Tab settingsTab;
 
+    private SettingsController settingsController;
     private ModerationReportController moderationReportController;
     private UserManagementController userManagementController;
     private LadderMapPoolController ladderMapPoolController;
@@ -87,6 +91,7 @@ public class MainController implements Controller<TabPane> {
     }
 
     private void initializeAfterLogin() {
+        initSettingsTab();
         initUserManagementTab();
         initMatchmakerMapPoolTab();
         initMapVaultTab();
@@ -100,6 +105,12 @@ public class MainController implements Controller<TabPane> {
         initTutorialTab();
         initReportTab();
         initPermissionTab();
+    }
+
+    private void initSettingsTab() {
+
+        settingsController = uiService.loadFxml("ui/main_window/settingsTab.fxml");
+        settingsTab.setContent(settingsController.getRoot());
     }
 
     private void initLoading(Tab tab, Runnable loadingFunction) {
@@ -218,13 +229,12 @@ public class MainController implements Controller<TabPane> {
 
         Stage loginDialog = new Stage();
         loginDialog.setOnCloseRequest(event -> System.exit(0));
-        loginDialog.setTitle("FAF Moderator Client");
-        loginDialog.getIcons().add(new Image(this.getClass().getResourceAsStream("/media/favicon.png")));
+        loginDialog.setTitle("magge's modified Mordor");
+        loginDialog.getIcons().add(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/media/favicon.png"))));
         Scene scene = new Scene(loginController.getRoot());
-        scene.getStylesheets().add(getClass().getResource("/style/main.css").toExternalForm());
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/style/main.css")).toExternalForm());
         loginDialog.setScene(scene);
         loginDialog.showAndWait();
-
         initializeAfterLogin();
     }
 

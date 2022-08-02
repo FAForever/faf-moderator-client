@@ -7,25 +7,27 @@ import com.faforever.moderatorclient.ui.Controller;
 import com.faforever.moderatorclient.ui.domain.ModerationReportFX;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.TextArea;
+import javafx.scene.control.*;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Scanner;
 
 @Component
 @RequiredArgsConstructor
 public class EditModerationReportController implements Controller<Pane> {
 	private final ModerationReportService moderationReportService;
-
 	public TextArea privateNoteTextArea;
 	public TextArea publicNoteTextArea;
 	public ChoiceBox<ModerationReportStatus> statusChoiceBox;
 	public Pane root;
-
+	public Button PasteTemplateDiscardedButton;
 	private Runnable onSaveRunnable;
 	private ModerationReportFX moderationReportFx;
+	public Button PasteTemplateCompletedButton;
 
 	@FXML
 	public void initialize() {
@@ -38,13 +40,10 @@ public class EditModerationReportController implements Controller<Pane> {
 		updateModerationReport.setReportStatus(statusChoiceBox.getSelectionModel().getSelectedItem());
 		updateModerationReport.setModeratorPrivateNote(privateNoteTextArea.getText());
 		updateModerationReport.setModeratorNotice(publicNoteTextArea.getText());
-
 		moderationReportService.patchReport(updateModerationReport);
-
 		moderationReportFx.setReportStatus(statusChoiceBox.getSelectionModel().getSelectedItem());
 		moderationReportFx.setModeratorPrivateNote(privateNoteTextArea.getText());
 		moderationReportFx.setModeratorNotice(publicNoteTextArea.getText());
-
 		onSaveRunnable.run();
 		close();
 	}
@@ -68,5 +67,15 @@ public class EditModerationReportController implements Controller<Pane> {
 	public void close() {
 		Stage stage = (Stage) root.getScene().getWindow();
 		stage.close();
+	}
+    public void PasteTemplateCompletedButton() throws FileNotFoundException {
+		String content = new Scanner(new File("TemplateCompleted.txt")).useDelimiter("\\Z").next();
+		publicNoteTextArea.setText(content);
+		statusChoiceBox.getSelectionModel().select(ModerationReportStatus.valueOf("COMPLETED"));
+	}
+	public void PasteTemplateDiscardedButton() throws FileNotFoundException {
+		String content = new Scanner(new File("TemplateDiscarded.txt")).useDelimiter("\\Z").next();
+		publicNoteTextArea.setText(content);
+		statusChoiceBox.getSelectionModel().select(ModerationReportStatus.valueOf("DISCARDED"));
 	}
 }

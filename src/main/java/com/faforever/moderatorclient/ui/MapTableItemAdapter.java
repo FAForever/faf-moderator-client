@@ -55,6 +55,7 @@ public class MapTableItemAdapter {
     }
 
     public String isHidden() {
+
         return isMapVersion() ? (mapVersion.getHidden() ? "yes" : "no") : null;
     }
 

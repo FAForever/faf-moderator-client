@@ -24,6 +24,6 @@ public class EnvironmentProperties {
     @NotBlank
     private String userBaseUrl;
 
-    private int maxPageSize = 10_000;
-    private int maxResultSize = 1_000_000;
+    private int maxPageSize = 1_000;
+    private int maxResultSize = 10_000_000;
 }

@@ -1,5 +1,8 @@
 package com.faforever.moderatorclient.ui;
 
+import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
+import java.time.Duration;
 import com.faforever.commons.api.dto.BanDurationType;
 import com.faforever.commons.api.dto.BanLevel;
 import com.faforever.commons.api.dto.BanStatus;
@@ -93,11 +96,13 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.net.URL;
 import java.text.MessageFormat;
-import java.time.Duration;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+import java.time.temporal.Temporal;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Optional;
@@ -297,7 +302,9 @@ public class ViewHelper {
             return switch (banInfo.getDuration()) {
                 case PERMANENT -> "PERMANENT";
                 case TEMPORARY -> {
-                    Duration duration = Duration.between(banInfo.getCreateTime(), banInfo.getExpiresAt());
+                    Date date = new Date();
+                    Instant instantFromDate = date.toInstant();
+                    Duration duration = Duration.between(instantFromDate, banInfo.getExpiresAt());
                     yield "%s days, %s hours".formatted(duration.toDays(), duration.toHoursPart());
                 }
             };
@@ -742,7 +749,6 @@ public class ViewHelper {
         });
 
         contextMenu.getItems().add(steamLookupMenuItem);
-        contextMenu.getItems().add(gogLookupMenuItem);
 
         if (communicationService.hasPermission(ROLE_ADMIN_ACCOUNT_NAME_CHANGE)) {
             MenuItem forceRenameMenuItem = new MenuItem("Rename");
@@ -751,6 +757,7 @@ public class ViewHelper {
                 onForceRename.accept(playerFX);
             });
             contextMenu.getItems().add(forceRenameMenuItem);
+            contextMenu.getItems().add(gogLookupMenuItem);
         }
     }
 

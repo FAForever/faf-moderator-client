@@ -5,10 +5,10 @@ import com.faforever.commons.api.dto.BanInfo;
 import com.faforever.commons.api.dto.BanLevel;
 import com.faforever.moderatorclient.api.FafApiCommunicationService;
 import com.faforever.moderatorclient.api.domain.BanService;
-import com.faforever.moderatorclient.mapstruct.PlayerMapper;
 import com.faforever.moderatorclient.ui.domain.BanInfoFX;
 import com.faforever.moderatorclient.ui.domain.ModerationReportFX;
 import com.faforever.moderatorclient.ui.domain.PlayerFX;
+import com.faforever.moderatorclient.mapstruct.PlayerMapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -46,7 +46,6 @@ public class BanInfoController implements Controller<Pane> {
     private final FafApiCommunicationService fafApi;
     private final BanService banService;
     private final PlayerMapper playerMapper;
-
     public GridPane root;
     public TextField affectedUserTextField;
     public TextField banAuthorTextField;
@@ -122,15 +121,15 @@ public class BanInfoController implements Controller<Pane> {
                 banIsRevokedNotice.setVisible(true);
                 revocationReasonTextField.setText(banInfo.getRevokeReason());
                 revocationTimeTextField.setText(banInfo.getRevokeTime().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+                log.debug(banInfo.getRevokeTime().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
                 revocationAuthorTextField.setText(banInfo.getRevokeAuthor() == null ? "" : banInfo.getRevokeAuthor().getLogin());
             } else {
                 revocationTimeTextField.setText(OffsetDateTime.now().atZoneSameInstant(ZoneOffset.UTC).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
             }
-
-            chatOnlyBanRadioButton.setSelected(banInfo.getLevel() == BanLevel.CHAT);
-            vaultBanRadioButton.setSelected(banInfo.getLevel() == BanLevel.VAULT);
+            // chat and vault ban does not even work?!
+            //chatOnlyBanRadioButton.setSelected(banInfo.getLevel() == BanLevel.CHAT);
+            //vaultBanRadioButton.setSelected(banInfo.getLevel() == BanLevel.VAULT);
             globalBanRadioButton.setSelected(banInfo.getLevel() == BanLevel.GLOBAL);
-
             ModerationReportFX moderationReportFx = banInfo.getModerationReport();
             if (moderationReportFx != null) {
                 reportIdTextField.setText(moderationReportFx.getId());
@@ -165,8 +164,9 @@ public class BanInfoController implements Controller<Pane> {
 
         if (forNoOfDaysBanRadioButton.isSelected())
             banInfo.setExpiresAt(OffsetDateTime.now(ZoneOffset.UTC).plusDays(Long.parseLong(banDaysTextField.getText())));
-        else if (temporaryBanRadioButton.isSelected())
+        else if (temporaryBanRadioButton.isSelected()) {
             banInfo.setExpiresAt(OffsetDateTime.of(LocalDateTime.parse(untilTextField.getText(), DateTimeFormatter.ISO_LOCAL_DATE_TIME), ZoneOffset.UTC));
+        }
         else {
             banInfo.setExpiresAt(null);
         }
@@ -253,10 +253,8 @@ public class BanInfoController implements Controller<Pane> {
             ViewHelper.errorDialog("Validation failed",
                     String.join("\n", validationErrors)
             );
-
             return false;
         }
-
         return true;
     }
 
@@ -319,9 +317,7 @@ public class BanInfoController implements Controller<Pane> {
             untilDateTimeValidateLabel.setText("");
             return;
         }
-
         try {
-            LocalDateTime dateTime = LocalDateTime.parse(untilTextField.getText(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
             untilDateTimeValidateLabel.setText("valid");
             untilDateTimeValidateLabel.setStyle("-fx-text-fill: green");
         } catch (DateTimeParseException e) {
@@ -334,5 +330,4 @@ public class BanInfoController implements Controller<Pane> {
         reportIdTextField.setText(id);
         reportIdTextField.setDisable(true);
     }
-
 }
