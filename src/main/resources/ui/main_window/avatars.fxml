@@ -9,7 +9,7 @@
             <children>
                 <HBox maxHeight="1.7976931348623157E308" VBox.vgrow="ALWAYS">
                     <children>
-                        <VBox maxHeight="1.7976931348623157E308">
+                        <VBox maxHeight="1.7976931348623157E308" minWidth="220.0">
                             <children>
                                 <RadioButton fx:id="showAllAvatarsRadioButton" mnemonicParsing="false" selected="true" text="show all">
                                     <VBox.margin>

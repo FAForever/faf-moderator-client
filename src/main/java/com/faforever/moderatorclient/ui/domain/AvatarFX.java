@@ -14,12 +14,14 @@ import java.util.List;
 public class AvatarFX extends AbstractEntityFX {
     private final StringProperty url;
     private final StringProperty tooltip;
+    private final StringProperty description;
     private final ObservableList<AvatarAssignmentFX> assignments;
     private final ObjectProperty<Image> imageProperty = new SimpleObjectProperty<>();
 
     public AvatarFX() {
         url = new SimpleStringProperty();
         tooltip = new SimpleStringProperty();
+        description = new SimpleStringProperty();
         // Extractor fires list-change events when any assignment's selectedProperty toggles,
         // so bindings that depend on this list (e.g. the "In use" column) stay up to date.
         assignments = FXCollections.observableArrayList(
@@ -49,6 +51,18 @@ public class AvatarFX extends AbstractEntityFX {
 
     public StringProperty tooltipProperty() {
         return tooltip;
+    }
+
+    public String getDescription() {
+        return description.get();
+    }
+
+    public StringProperty descriptionProperty() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description.set(description);
     }
 
     public ObservableList<AvatarAssignmentFX> getAssignments() {
