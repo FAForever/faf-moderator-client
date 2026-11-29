@@ -95,7 +95,7 @@ description = 'faf-moderator-client'
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    sourceCompatibility = '21'
+    sourceCompatibility = '25'
 }
 
 // This fixes the "line too long" error when running the .bat with windows CLI

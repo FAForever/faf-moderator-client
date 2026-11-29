@@ -34,7 +34,7 @@ jobs:
           echo "latest_tag=$latest_tag" >> $GITHUB_OUTPUT
 
       - name: Build Windows Files
-        uses: docker://eclipse-temurin:21-jdk
+        uses: docker://eclipse-temurin:25-jdk
         with:
           entrypoint: /bin/bash
           args: -c "chmod +x ./gradlew && ./gradlew -Pversion=${{ steps.get_latest_tag.outputs.latest_tag }} -PjavafxPlatform=win --stacktrace distZip"
