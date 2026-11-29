@@ -15,6 +15,7 @@ import javafx.scene.web.WebView;
 import javafx.util.StringConverter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.format.DateTimeFormatter;
@@ -27,11 +28,13 @@ import java.util.regex.Pattern;
 public class ChangelogController implements Controller<VBox> {
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ISO_LOCAL_DATE;
-    private static final String PROJECT_ISSUES_URL = "https://github.com/magge-faf/faf-moderator-client-develop-modified/issues";
 
     private final ApplicationUpdateService applicationUpdateService;
     private final PlatformService platformService;
     private final LocalPreferences localPreferences;
+
+    @Value("${app.repo-url}")
+    private String repoUrl;
 
     @FXML
     public VBox root;
@@ -111,7 +114,7 @@ public class ChangelogController implements Controller<VBox> {
 
     @FXML
     public void onOpenProjectIssues() {
-        platformService.showDocument(PROJECT_ISSUES_URL);
+        platformService.showDocument(repoUrl + "/issues");
     }
 
     private void showRelease(GithubRelease release) {
