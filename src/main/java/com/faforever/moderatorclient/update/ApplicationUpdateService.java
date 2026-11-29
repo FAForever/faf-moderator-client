@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.maven.artifact.versioning.ComparableVersion;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -43,8 +44,6 @@ import java.util.zip.ZipOutputStream;
 @RequiredArgsConstructor
 @Slf4j
 public class ApplicationUpdateService {
-    private static final URI LATEST_RELEASE_URI =
-            URI.create("https://api.github.com/repos/magge-faf/faf-moderator-client-develop-modified/releases/latest");
     private static final DateTimeFormatter BACKUP_TIMESTAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
     private static final int CONFIGURATION_BACKUP_SLOT_COUNT = 10;
     private static final int DOWNLOAD_BUFFER_SIZE = 64 * 1024;
@@ -52,13 +51,15 @@ public class ApplicationUpdateService {
 
     private final ObjectMapper objectMapper;
     private final LocalPreferences localPreferences;
+    @Value("${app.repo-api-url}")
+    private String repoApiUrl;
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .followRedirects(HttpClient.Redirect.ALWAYS)
             .build();
 
     public Optional<GithubRelease> fetchLatestRelease() throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(LATEST_RELEASE_URI)
+        HttpRequest request = HttpRequest.newBuilder(URI.create(repoApiUrl + "/releases/latest"))
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "faf-moderator-client")
                 .GET()
@@ -73,7 +74,7 @@ public class ApplicationUpdateService {
     }
 
     public List<GithubRelease> fetchRecentReleases() throws IOException, InterruptedException {
-        URI releasesUri = URI.create("https://api.github.com/repos/magge-faf/faf-moderator-client-develop-modified/releases?per_page=30");
+        URI releasesUri = URI.create(repoApiUrl + "/releases?per_page=30");
         HttpRequest request = HttpRequest.newBuilder(releasesUri)
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "faf-moderator-client")
